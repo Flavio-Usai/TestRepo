@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number Sum Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      color: #333;
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #4a90e2;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #fff;
+      background-color: #4a90e2;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #357abd;
+    }
+
+    .result {
+      margin-top: 24px;
+      font-size: 1.2rem;
+      color: #333;
+      min-height: 1.5em;
+    }
+
+    .result span {
+      font-weight: bold;
+      color: #4a90e2;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Number Sum Calculator</h1>
+
+    <div class="input-group">
+      <label for="num1">First Number</label>
+      <input type="number" id="num1" placeholder="Enter first number" />
+    </div>
+
+    <div class="input-group">
+      <label for="num2">Second Number</label>
+      <input type="number" id="num2" placeholder="Enter second number" />
+    </div>
+
+    <button id="calculateBtn">Calculate Sum</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    function calculateSum() {
+      const num1 = parseFloat(document.getElementById('num1').value);
+      const num2 = parseFloat(document.getElementById('num2').value);
+      const resultEl = document.getElementById('result');
+
+      if (isNaN(num1) || isNaN(num2)) {
+        resultEl.textContent = 'Please enter valid numbers in both fields.';
+        return;
+      }
+
+      const sum = num1 + num2;
+      resultEl.innerHTML = `Sum: <span>${sum}</span>`;
+    }
+
+    document.getElementById('calculateBtn').addEventListener('click', calculateSum);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        calculateSum();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -7,7 +7,7 @@ import pytest
 
 from inbox_bot.drive import DriveUploader, UploadError, UploadFile
 from inbox_bot.links import extract_title, fetch_title
-from inbox_bot.transcribe import Transcriber, TranscriptionError, parse_reply, to_mp3
+from inbox_bot.transcribe import Transcriber, TranscriptionError, normalize_language, to_mp3
 
 
 def make_ogg() -> bytes:
@@ -16,11 +16,10 @@ def make_ogg() -> bytes:
          "-c:a", "libopus", "-f", "ogg", "pipe:1"], capture_output=True, check=True).stdout
 
 
-def test_parse_reply_variants():
-    assert parse_reply('{"language": "IT", "transcript": "ciao"}').text == "ciao"
-    assert parse_reply('```json\n{"language": "it,de", "transcript": "ciao tschüss"}\n```').language == "it,de"
-    plain = parse_reply("just text")
-    assert plain.text == "just text" and plain.language is None
+def test_normalize_language():
+    assert normalize_language("German") == "de"
+    assert normalize_language("it") == "it"
+    assert normalize_language(None) is None
 
 
 async def test_to_mp3_converts_voice_note():
@@ -28,21 +27,37 @@ async def test_to_mp3_converts_voice_note():
     assert mp3[:3] == b"ID3" or mp3[0] == 0xFF
 
 
-async def test_transcriber_sends_audio_part():
+async def test_transcriber_uses_stt_endpoint():
     seen = {}
 
     def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
         seen["body"] = json.loads(request.content)
         seen["auth"] = request.headers["authorization"]
-        return httpx.Response(200, json={"choices": [{"message": {
-            "content": '{"language": "en", "transcript": "hello"}'}}]})
+        return httpx.Response(200, json={"text": " hello ", "language": "english"})
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-    result = await Transcriber("key", "google/gemini-2.5-flash", client).transcribe(make_ogg())
+    result = await Transcriber("key", "openai/whisper-large-v3", client).transcribe(make_ogg())
     assert result.text == "hello" and result.language == "en"
-    part = seen["body"]["messages"][0]["content"][1]
-    assert part["type"] == "input_audio" and part["input_audio"]["format"] == "mp3"
+    assert seen["url"].endswith("/api/v1/audio/transcriptions")
+    assert seen["body"]["input_audio"]["format"] == "mp3"
+    assert seen["body"]["response_format"] == "verbose_json"
     assert seen["auth"] == "Bearer key"
+
+
+async def test_transcriber_retries_without_verbose():
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        calls.append(body)
+        if "response_format" in body:
+            return httpx.Response(400, json={"error": "verbose_json not supported"})
+        return httpx.Response(200, json={"text": "ciao"})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    result = await Transcriber("key", "m", client).transcribe(make_ogg())
+    assert result.text == "ciao" and result.language is None and len(calls) == 2
 
 
 async def test_transcriber_error_status():

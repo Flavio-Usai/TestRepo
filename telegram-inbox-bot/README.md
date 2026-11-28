@@ -4,8 +4,9 @@ A private Telegram bot that saves voice memos, text, forwarded messages,
 photos and links as Markdown notes in the **Claude Inbox** Google Drive folder.
 
 - Only your Telegram user ID is accepted; everyone else is ignored silently.
-- Voice and audio are transcribed via **OpenRouter** (default model
-  `google/gemini-2.5-flash`), handling Italian, German, English and mixes.
+- Voice and audio are transcribed via **OpenRouter**'s speech-to-text API
+  (default model `openai/whisper-large-v3`, language auto-detected; change
+  `TRANSCRIBE_MODEL` to try e.g. `openai/gpt-4o-transcribe`).
   The original audio is kept.
 - Files reach Drive through a small **Google Apps Script** web app in your own
   Google account, so no Google Cloud project is needed.
@@ -39,7 +40,7 @@ works. Photo albums become one note with `_1.jpg`, `_2.jpg`, ...
 
 ### 2. OpenRouter
 Create an API key at openrouter.ai (Keys) and add a few dollars of credit.
-A one-minute memo costs well under one cent with Gemini Flash.
+A one-minute memo costs about 0.05 cents with Whisper large-v3.
 
 ### 3. Apps Script (Drive access)
 1. Open script.google.com > **New project**. Name it "Claude Inbox".

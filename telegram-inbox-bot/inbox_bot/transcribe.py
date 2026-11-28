@@ -17,10 +17,13 @@ OPENROUTER_STT_URL = "https://openrouter.ai/api/v1/audio/transcriptions"
 # with memos that switch between them.
 CONTEXT_PROMPT = "Memo in Italiano, Deutsch and English, sometimes mixed in one sentence."
 
-# Whisper's verbose output names languages ("german"); notes use ISO codes.
+# Models report languages as names ("german") or 3-letter codes ("deu");
+# notes use 2-letter ISO 639-1 codes.
 LANGUAGE_CODES = {
     "italian": "it", "german": "de", "english": "en", "french": "fr",
     "spanish": "es", "portuguese": "pt", "dutch": "nl",
+    "ita": "it", "deu": "de", "ger": "de", "eng": "en", "fra": "fr", "fre": "fr",
+    "spa": "es", "por": "pt", "nld": "nl", "dut": "nl",
 }
 
 

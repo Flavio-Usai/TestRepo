@@ -26,7 +26,7 @@ class Config:
     apps_script_url: str
     apps_script_secret: str
     drive_folder_id: str
-    transcribe_model: str = "openai/whisper-large-v3"
+    transcribe_model: str = "elevenlabs/scribe-v2"
     timezone: ZoneInfo = field(default_factory=lambda: ZoneInfo("Europe/Rome"))
     known_tags: frozenset[str] = frozenset({"work", "car", "film", "health", "trip"})
 
@@ -45,7 +45,7 @@ class Config:
             apps_script_secret=_require("APPS_SCRIPT_SECRET"),
             drive_folder_id=_require("DRIVE_FOLDER_ID"),
             transcribe_model=os.environ.get("TRANSCRIBE_MODEL", "").strip()
-            or "openai/whisper-large-v3",
+            or "elevenlabs/scribe-v2",
             timezone=ZoneInfo(os.environ.get("TIMEZONE", "").strip() or "Europe/Rome"),
             known_tags=frozenset(t.strip().lower() for t in tags.split(",") if t.strip()),
         )

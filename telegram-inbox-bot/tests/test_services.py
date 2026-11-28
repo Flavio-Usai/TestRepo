@@ -19,6 +19,7 @@ def make_ogg() -> bytes:
 def test_normalize_language():
     assert normalize_language("German") == "de"
     assert normalize_language("it") == "it"
+    assert normalize_language("deu") == "de"
     assert normalize_language(None) is None
 
 

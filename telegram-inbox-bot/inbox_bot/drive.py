@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import os
 from dataclasses import dataclass
 
 import httpx
@@ -58,3 +59,17 @@ class DriveUploader:
         if not data.get("ok"):
             raise UploadError(f"Apps Script error: {data.get('error', 'unknown')}")
         return [f["name"] for f in data.get("files", [])]
+
+
+class LocalUploader:
+    """Test mode: writes files to a local folder instead of Drive."""
+
+    def __init__(self, directory: str):
+        self.directory = directory
+        os.makedirs(directory, exist_ok=True)
+
+    async def upload(self, files: list[UploadFile]) -> list[str]:
+        for f in files:
+            with open(os.path.join(self.directory, os.path.basename(f.name)), "wb") as out:
+                out.write(f.data)
+        return [f.name for f in files]

@@ -12,7 +12,7 @@ from telegram.ext import Application, ContextTypes, MessageHandler, filters
 
 from .capture import build_note
 from .config import Config
-from .drive import DriveUploader, UploadError, UploadFile
+from .drive import DriveUploader, LocalUploader, UploadError, UploadFile
 from .links import fetch_title
 from .notes import file_stem, render, summary
 from .transcribe import Transcriber
@@ -27,9 +27,13 @@ class InboxBot:
         self.config = config
         self.http = httpx.AsyncClient(timeout=30)
         self.transcriber = Transcriber(config.openrouter_api_key, config.transcribe_model)
-        self.uploader = DriveUploader(
-            config.apps_script_url, config.apps_script_secret, config.drive_folder_id
-        )
+        if config.local_inbox_dir:
+            log.warning("TEST MODE: saving notes to %s, not Drive", config.local_inbox_dir)
+            self.uploader = LocalUploader(config.local_inbox_dir)
+        else:
+            self.uploader = DriveUploader(
+                config.apps_script_url, config.apps_script_secret, config.drive_folder_id
+            )
         self._albums: dict[str, list[Message]] = {}
         self._used_stems: OrderedDict[str, None] = OrderedDict()
         self._lock = asyncio.Lock()
